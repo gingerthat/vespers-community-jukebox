@@ -129,14 +129,6 @@ You never need to donate to request a song, vote, sing along, or join the fun. L
 
 <footer>Vesper &amp; Grim · Sing It Forward</footer>
 </main>
-<script>
-const SUPABASE_URL = "https://wtssshotjvyivjkvwqbs.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_yun5Rz_5ihGk1WxJo_4-xg_09UvRF3n";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
 
 const fortnite = [
 ["Bad Romance","Lady Gaga"],
@@ -230,6 +222,7 @@ const yarg = [
 
 let mode = "Fortnite";
 const $ = id => document.getElementById(id);
+const requests = [];
 
 $("fc").textContent = `(${fortnite.length})`;
 $("yc").textContent = `(${yarg.length})`;
@@ -237,6 +230,7 @@ $("yc").textContent = `(${yarg.length})`;
 function render() {
   const data = mode === "Fortnite" ? fortnite : yarg;
   const q = $("search").value.toLowerCase();
+
   const matches = data.filter(([s,a]) =>
     (s + " " + a).toLowerCase().includes(q)
   );
@@ -254,48 +248,51 @@ function render() {
 
     const artist = document.createElement("small");
     artist.textContent = a;
+
     info.append(title,artist);
 
     const btn = document.createElement("button");
     btn.className = "request";
     btn.textContent = "Request";
 
-    btn.addEventListener("click", async () => {
+    btn.onclick = () => {
       const requester = prompt("Enter your Twitch username:");
       if (!requester || !requester.trim()) return;
 
-      btn.disabled = true;
-      btn.textContent = "Sending...";
+      requests.push({
+        song: s,
+        artist: a,
+        platform: mode,
+        requester: requester.trim()
+      });
 
-      try {
-        const { error } = await supabaseClient
-          .from("song_requests")
-          .insert({
-            song_title: s,
-            artist: a,
-            platform: mode,
-            requester: requester.trim().slice(0,40)
-          });
-
-        if (error) throw error;
-
-        btn.textContent = "Requested!";
-        await loadQueue();
-
-      } catch (error) {
-        console.error("Request error:",error);
-        alert("Request could not be sent. Please try again.");
-        btn.textContent = "Request";
-      } finally {
-        setTimeout(() => {
-          btn.textContent = "Request";
-          btn.disabled = false;
-        },1800);
-      }
-    });
+      renderQueue();
+      btn.textContent = "Requested!";
+      setTimeout(() => btn.textContent = "Request",1800);
+    };
 
     card.append(info,btn);
     $("songs").append(card);
+  });
+}
+
+function renderQueue() {
+  $("status").textContent = `${requests.length} request(s)`;
+  $("queue").replaceChildren();
+
+  requests.forEach(item => {
+    const entry = document.createElement("div");
+    entry.className = "queue-item";
+
+    const name = document.createElement("strong");
+    name.textContent = item.song;
+
+    const details = document.createElement("small");
+    details.textContent =
+      `${item.artist} · ${item.platform} · Requested by ${item.requester}`;
+
+    entry.append(name,details);
+    $("queue").append(entry);
   });
 }
 
@@ -307,53 +304,13 @@ function setMode(m) {
   render();
 }
 
-async function loadQueue() {
-  const { data, error } = await supabaseClient
-    .from("song_requests")
-    .select("id,song_title,artist,platform,requester,created_at")
-    .eq("status","pending")
-    .order("created_at",{ascending:true});
-
-  if (error) {
-    console.error("Queue error:",error);
-    $("status").textContent = "Queue temporarily unavailable.";
-    return;
-  }
-
-  $("status").textContent = `${data.length} pending request(s)`;
-  $("queue").replaceChildren();
-
-  data.forEach(item => {
-    const entry = document.createElement("div");
-    entry.className = "queue-item";
-
-    const name = document.createElement("strong");
-    name.textContent = item.song_title;
-
-    const details = document.createElement("small");
-    details.textContent =
-      `${item.artist} · ${item.platform} · Requested by ${item.requester}`;
-
-    entry.append(name,details);
-    $("queue").append(entry);
-  });
-}
-
-supabaseClient
-  .channel("public-song-requests")
-  .on(
-    "postgres_changes",
-    {event:"*",schema:"public",table:"song_requests"},
-    () => loadQueue()
-  )
-  .subscribe();
-
 $("fortnite").onclick = () => setMode("Fortnite");
 $("yarg").onclick = () => setMode("YARG");
 $("search").oninput = render;
 
 render();
-loadQueue();
+renderQueue();
 </script>
 </body>
 </html>
+
