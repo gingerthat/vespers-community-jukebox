@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vesper's Community Jukebox</title>
+<style>
+:root{--bg:#10070b;--panel:#1d0d14;--panel2:#29101b;--red:#b72b48;--gold:#d6ae70;--cream:#f4e7d8;--muted:#c5aeb4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#3b1020 0,#10070b 55%);color:var(--cream);font:16px/1.5 Georgia,serif;min-height:100vh}
+.wrap{max-width:980px;margin:auto;padding:28px 18px 50px}.hero{text-align:center;border:1px solid #87513d;border-radius:20px;padding:28px 18px;background:linear-gradient(135deg,#260b16dd,#10070bee);box-shadow:0 12px 40px #0008}
+.kicker{letter-spacing:.25em;color:var(--gold);font:12px Arial,sans-serif}.hero h1{font-size:clamp(32px,6vw,56px);margin:8px 0;color:#f2d5b0;text-shadow:0 0 22px #b72b4866}.hero p{margin:5px;color:var(--muted)}
+.tabs{display:flex;gap:10px;margin:22px 0 14px}.tab{flex:1;border:1px solid #754052;background:var(--panel);color:var(--cream);padding:13px;border-radius:12px;font-weight:bold;cursor:pointer}.tab.active{background:linear-gradient(135deg,#8e203b,#4b1428);border-color:var(--gold)}
+.tools{display:flex;gap:10px;flex-wrap:wrap}.tools input{flex:1;min-width:220px;background:#1b0c13;border:1px solid #754052;border-radius:10px;padding:13px;color:var(--cream);font-size:16px}.count{color:var(--muted);align-self:center;font:13px Arial}
+.songlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:9px;margin-top:14px}.song{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;background:linear-gradient(120deg,#24101a,#180a11);border:1px solid #4c2936;border-radius:11px}.song strong{display:block;font-size:15px}.song small{color:var(--muted)}button.request{border:1px solid var(--gold);border-radius:9px;background:#542034;color:#fff0df;padding:8px 11px;cursor:pointer;white-space:nowrap}button:hover{filter:brightness(1.2)}
+.note,.how{background:#1b0c13;border:1px solid #593044;border-radius:13px;padding:15px;margin-top:18px}.note{text-align:center;color:#f1d9c8}.how h2{margin:0 0 6px;color:var(--gold);font-size:20px}.how p{margin:5px 0;color:var(--muted)}footer{text-align:center;color:#9f858e;font:12px Arial;margin-top:22px}
+@media(max-width:520px){.wrap{padding:14px 10px 35px}.songlist{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="hero"><div class="kicker">SING IT FORWARD · COMMUNITY KARAOKE</div><h1>VESPER'S JUKEBOX</h1><p>Pick a song. Make a request. Help choose the chaos.</p><p>🖤 Free to request · No purchase necessary 🖤</p></header>
+<nav class="tabs"><button class="tab active" id="fortnite">🎮 Fortnite <span id="fc"></span></button><button class="tab" id="yarg">🎤 YARG <span id="yc"></span></button></nav>
+<div class="tools"><input id="search" type="search" placeholder="Search by song or artist…" aria-label="Search songs"><span class="count" id="count"></span></div>
+<section class="songlist" id="songs"></section>
+<section class="how"><h2>How to request</h2><p>1. Find a song and click <b>Request</b>.</p><p>2. The request text is copied. Paste it into Twitch chat.</p><p>3. Requests are free! You can also suggest songs in chat if you prefer.</p></section>
+<div class="note">You never need to donate to request a song, vote, sing along, or join the fun. Lurkers are welcome too. 🐈‍⬛</div>
+<footer>Vesper &amp; Grim · Sing It Forward</footer>
+</main>
+<script>
+const fortnite=[
+["Bad Romance","Lady Gaga"],["Flowers","Miley Cyrus"],["Nightmare","Avenged Sevenfold"],["Poker Face","Lady Gaga"],["Ain't It Fun","Paramore"],["A Thousand Miles","Vanessa Carlton"],["Back to Black","Amy Winehouse"],["Bad Guy","Billie Eilish"],["Black Hole Sun","Soundgarden"],["Bloody Mary","Lady Gaga"],["Bring Me to Life","Evanescence"],["(Don't Fear) The Reaper","Blue Oyster Cult"],["Fireball","Pitbull"],["Give Me Everything","Pitbull"],["Good Luck, Babe!","Chappell Roan"],["Hail to the King","Avenged Sevenfold"],["Hey Brother","Avicii"],["Heartbreaker","Pat Benatar"],["Lose Control","Teddy Swims"],["Me Too","Meghan Trainor"],["Misery Business","Paramore"],["Mr. Brightside","The Killers"],["Pink Pony Club","Chappell Roan"],["Sweet But Psycho","Ava Max"],["The Edge of Glory","Lady Gaga"]];
+const yarg=[
+["You Oughta Know","Alanis Morissette"],["Zombie","The Cranberries"],["My Heart Will Go On","Celine Dion"],["The Phantom of the Opera","Simon Lee"],["Animals","Nickelback"],["Why'd You Bring a Shotgun to the Party","The Pretty Reckless"],["9 to 5","Dolly Parton"],["All the Things She Said","t.A.T.u."],["Another One Bites the Dust","Queen"],["Bad Reputation","Joan Jett"],["Because of You","Kelly Clarkson"],["Birds of a Feather","Billie Eilish"],["Break Free","Ariana Grande"],["Burn It to the Ground","Nickelback"],["Burning House","Cam"],["California King Bed","Rihanna"],["Comatose","Skillet"],["Creep","Radiohead"],["Dirty Pretty","In This Moment"],["Disease","Lady Gaga"],["Don't Stop Me Now","Queen"],["Dreams","Fleetwood Mac"],["Easy On Me","Adele"],["Everybody Talks","Neon Trees"],["Everytime We Touch","Cascada"],["Fat Bottomed Girls","Queen"],["For I Am Death","The Pretty Reckless"],["Hello","Adele"],["Here's To Never Growing Up","Avril Lavigne"],["Higher","Creed"],["How Do I Live","LeAnn Rimes"],["I Hope You Dance","Lee Ann Womack"],["I Love Rock N'Roll","Joan Jett"],["I Will Always Love You","Whitney Houston"],["I Will Not Bow","Breaking Benjamin"],["I Write Sins Not Tragedies","Panic! At the Disco"],["If I Could Turn Back Time","Cher"],["Into You","Ariana Grande"],["Leave the Pieces","The Wreckers"],["Lips of an Angel","Hinder"],["Lithium","Evanescence"],["Love The Way You Lie","Eminem"],["Make Me Wanna Die","The Pretty Reckless"],["Monster","Skillet"],["Only Girl (In the World)","Rihanna"],["Rehab","Amy Winehouse"],["The Resistance","Skillet"],["Rhiannon","Fleetwood Mac"],["Rolling in the Deep","Adele"],["S & M","Rihanna"],["Second Chance","Shinedown"],["Somebody to Love","Queen"],["Someone Like You","Adele"],["Sounds of Madness","Shinedown"],["Still Into You","Paramore"],["This Kiss","Faith Hill"],["Waking Up in Vegas","Katy Perry"],["We Are the Champions","Queen"],["Whataya Want from Me","Adam Lambert"]];
+let mode="Fortnite";
+const $=id=>document.getElementById(id);
+$("fc").textContent=`(${fortnite.length})`;$("yc").textContent=`(${yarg.length})`;
+function render(){const data=mode==="Fortnite"?fortnite:yarg;const q=$("search").value.toLowerCase();const matches=data.filter(([s,a])=>(s+" "+a).toLowerCase().includes(q));$("count").textContent=`${matches.length} of ${data.length} songs`; $("songs").replaceChildren();matches.forEach(([s,a])=>{const card=document.createElement("article");card.className="song";const info=document.createElement("div");const title=document.createElement("strong");title.textContent=s;const artist=document.createElement("small");artist.textContent=a;info.append(title,artist);const btn=document.createElement("button");btn.className="request";btn.textContent="Request";btn.addEventListener("click",async()=>{const text=`Song request: ${s} — ${a} (${mode})`;try{await navigator.clipboard.writeText(text);btn.textContent="Copied!";setTimeout(()=>btn.textContent="Request",1500)}catch{prompt("Copy this request into Twitch chat:",text)}});card.append(info,btn);$("songs").append(card)});}
+function setMode(m){mode=m;$("fortnite").classList.toggle("active",m==="Fortnite");$("yarg").classList.toggle("active",m==="YARG");$("search").value="";render()}
+$("fortnite").onclick=()=>setMode("Fortnite");$("yarg").onclick=()=>setMode("YARG");$("search").oninput=render;render();
+</script></body></html>
