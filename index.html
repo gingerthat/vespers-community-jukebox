@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,11 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vesper's Community Jukebox</title>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 :root {
-  --bg:#10070b;
   --panel:#1d0d14;
   --gold:#d6ae70;
   --cream:#f4e7d8;
@@ -62,12 +58,13 @@ body {
 }
 .song strong {display:block;font-size:15px}
 .song small {color:var(--muted)}
-button.request {
+button {
   border:1px solid var(--gold);border-radius:9px;
   background:#542034;color:#fff0df;padding:8px 11px;
-  cursor:pointer;white-space:nowrap
+  cursor:pointer;margin:3px
 }
 button:hover {filter:brightness(1.2)}
+button:disabled {opacity:.5;cursor:not-allowed}
 .note,.how,.queue {
   background:#1b0c13;border:1px solid #593044;
   border-radius:13px;padding:15px;margin-top:18px
@@ -77,7 +74,7 @@ button:hover {filter:brightness(1.2)}
 .how p {margin:5px 0;color:var(--muted)}
 .queue-list {display:grid;gap:8px;margin-top:12px}
 .queue-item {padding:10px;background:#29101b;border:1px solid #593044;border-radius:9px}
-.queue-item small {display:block;color:var(--muted)}
+.queue-item small {display:block;color:var(--muted);margin:5px 0}
 #status {font:13px Arial;color:var(--gold);margin-top:10px}
 footer {text-align:center;color:#9f858e;font:12px Arial;margin-top:22px}
 @media(max-width:520px) {
@@ -112,7 +109,7 @@ footer {text-align:center;color:#9f858e;font:12px Arial;margin-top:22px}
 <section class="queue">
 <h2>🎶 Community Request Queue</h2>
 <p>Requests from everyone will appear here.</p>
-<div id="status">Connecting to the jukebox...</div>
+<div id="status">Ready for requests!</div>
 <div class="queue-list" id="queue"></div>
 </section>
 
@@ -120,7 +117,7 @@ footer {text-align:center;color:#9f858e;font:12px Arial;margin-top:22px}
 <h2>How to request</h2>
 <p>1. Find a song and click Request.</p>
 <p>2. Enter your Twitch username.</p>
-<p>3. Your request will appear in the shared queue!</p>
+<p>3. Your request will appear in the queue!</p>
 </section>
 
 <div class="note">
@@ -130,6 +127,7 @@ You never need to donate to request a song, vote, sing along, or join the fun. L
 <footer>Vesper &amp; Grim · Sing It Forward</footer>
 </main>
 
+<script>
 const fortnite = [
 ["Bad Romance","Lady Gaga"],
 ["Flowers","Miley Cyrus"],
@@ -248,11 +246,9 @@ function render() {
 
     const artist = document.createElement("small");
     artist.textContent = a;
-
     info.append(title,artist);
 
     const btn = document.createElement("button");
-    btn.className = "request";
     btn.textContent = "Request";
 
     btn.onclick = () => {
@@ -260,15 +256,21 @@ function render() {
       if (!requester || !requester.trim()) return;
 
       requests.push({
-        song: s,
-        artist: a,
-        platform: mode,
-        requester: requester.trim()
+        song:s,
+        artist:a,
+        platform:mode,
+        requester:requester.trim(),
+        status:"Pending"
       });
 
       renderQueue();
       btn.textContent = "Requested!";
-      setTimeout(() => btn.textContent = "Request",1800);
+      btn.disabled = true;
+
+      setTimeout(() => {
+        btn.textContent = "Request";
+        btn.disabled = false;
+      },1800);
     };
 
     card.append(info,btn);
@@ -277,10 +279,11 @@ function render() {
 }
 
 function renderQueue() {
-  $("status").textContent = `${requests.length} request(s)`;
+  const pending = requests.filter(item => item.status === "Pending");
+  $("status").textContent = `${pending.length} pending request(s)`;
   $("queue").replaceChildren();
 
-  requests.forEach(item => {
+  requests.forEach((item,index) => {
     const entry = document.createElement("div");
     entry.className = "queue-item";
 
@@ -289,9 +292,32 @@ function renderQueue() {
 
     const details = document.createElement("small");
     details.textContent =
-      `${item.artist} · ${item.platform} · Requested by ${item.requester}`;
+      `${item.artist} · ${item.platform} · Requested by ${item.requester} · ${item.status}`;
 
-    entry.append(name,details);
+    const played = document.createElement("button");
+    played.textContent = "Played";
+    played.disabled = item.status !== "Pending";
+    played.onclick = () => {
+      item.status = "Played";
+      renderQueue();
+    };
+
+    const skip = document.createElement("button");
+    skip.textContent = "Skip";
+    skip.disabled = item.status !== "Pending";
+    skip.onclick = () => {
+      item.status = "Skipped";
+      renderQueue();
+    };
+
+    const remove = document.createElement("button");
+    remove.textContent = "Remove";
+    remove.onclick = () => {
+      requests.splice(index,1);
+      renderQueue();
+    };
+
+    entry.append(name,details,played,skip,remove);
     $("queue").append(entry);
   });
 }
