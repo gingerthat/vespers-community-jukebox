@@ -129,7 +129,6 @@ You never need to donate to request a song, vote, sing along, or join the fun. L
 
 <footer>Vesper &amp; Grim · Sing It Forward</footer>
 </main>
-
 <script>
 const SUPABASE_URL = "https://wtssshotjvyivjkvwqbs.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_yun5Rz_5ihGk1WxJo_4-xg_09UvRF3n";
@@ -239,7 +238,7 @@ function render() {
   const data = mode === "Fortnite" ? fortnite : yarg;
   const q = $("search").value.toLowerCase();
   const matches = data.filter(([s,a]) =>
-    (s+" "+a).toLowerCase().includes(q)
+    (s + " " + a).toLowerCase().includes(q)
   );
 
   $("count").textContent = `${matches.length} of ${data.length} songs`;
@@ -302,8 +301,8 @@ function render() {
 
 function setMode(m) {
   mode = m;
-  $("fortnite").classList.toggle("active",m==="Fortnite");
-  $("yarg").classList.toggle("active",m==="YARG");
+  $("fortnite").classList.toggle("active",m === "Fortnite");
+  $("yarg").classList.toggle("active",m === "YARG");
   $("search").value = "";
   render();
 }
@@ -358,4 +357,3 @@ loadQueue();
 </script>
 </body>
 </html>
-
